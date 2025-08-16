@@ -1,0 +1,85 @@
+import streamlit as st
+import random
+
+st.set_page_config(page_title="Literatura Peruana", page_icon="📖")
+
+st.title("📖 Quiz: Literatura Peruana (Siglo XX y XXI)")
+
+# Banco de preguntas (se puede ampliar fácilmente)
+preguntas = [
+    {"obra": "La ciudad y los perros", "autor": "Mario Vargas Llosa"},
+    {"obra": "Los heraldos negros", "autor": "César Vallejo"},
+    {"obra": "El pez de oro", "autor": "José María Arguedas"},
+    {"obra": "No se lo digas a nadie", "autor": "Jaime Bayly"},
+    {"obra": "La palabra del mudo", "autor": "Julio Ramón Ribeyro"},
+    {"obra": "Abril rojo", "autor": "Santiago Roncagliolo"},
+    {"obra": "Un mundo para Julius", "autor": "Alfredo Bryce Echenique"},
+    {"obra": "La tía Julia y el escribidor", "autor": "Mario Vargas Llosa"},
+    {"obra": "Las tres mitades de Ino Moxo", "autor": "César Calvo"},
+    {"obra": "Redoble por Rancas", "autor": "Manuel Scorza"},
+]
+
+# Inicialización del estado
+if "preguntas_restantes" not in st.session_state:
+    st.session_state.preguntas_restantes = random.sample(preguntas, len(preguntas))
+if "puntaje" not in st.session_state:
+    st.session_state.puntaje = 0
+if "total" not in st.session_state:
+    st.session_state.total = 0
+if "terminado" not in st.session_state:
+    st.session_state.terminado = False
+if "mensaje" not in st.session_state:
+    st.session_state.mensaje = ""
+
+# Función para reiniciar
+def reiniciar():
+    st.session_state.preguntas_restantes = random.sample(preguntas, len(preguntas))
+    st.session_state.puntaje = 0
+    st.session_state.total = 0
+    st.session_state.terminado = False
+    st.session_state.mensaje = ""
+
+# Verificar si hay preguntas disponibles
+if not st.session_state.terminado and st.session_state.preguntas_restantes:
+    pregunta = st.session_state.preguntas_restantes.pop()
+    st.subheader(f"¿Quién es el autor de la obra *{pregunta['obra']}*?")
+
+    opciones = [pregunta["autor"]] + random.sample(
+        [p["autor"] for p in preguntas if p["autor"] != pregunta["autor"]], 3
+    )
+    random.shuffle(opciones)
+
+    opcion = st.radio("Selecciona una opción:", opciones)
+
+    if st.button("Verificar respuesta"):
+        st.session_state.total += 1
+        if opcion == pregunta["autor"]:
+            st.session_state.puntaje += 1
+            st.session_state.mensaje = "✅ ¡Correcto!"
+        else:
+            st.session_state.mensaje = f"❌ Incorrecto. El autor correcto es: {pregunta['autor']}"
+
+    if st.session_state.mensaje:
+        st.info(st.session_state.mensaje)
+
+    if st.session_state.total == len(preguntas):
+        st.session_state.terminado = True
+
+elif st.session_state.terminado:
+    st.success(f"🎯 Has completado el quiz. Tu puntaje: {st.session_state.puntaje}/{st.session_state.total}")
+
+    # Calificación por niveles
+    if st.session_state.puntaje == st.session_state.total:
+        nivel = "🌟 Experto en Literatura Peruana"
+    elif st.session_state.puntaje >= st.session_state.total * 0.7:
+        nivel = "👍 Bueno"
+    elif st.session_state.puntaje >= st.session_state.total * 0.4:
+        nivel = "🙂 Regular"
+    else:
+        nivel = "📘 Pendiente de mejorar"
+
+    st.subheader(f"Tu nivel: {nivel}")
+
+    if st.button("Reiniciar Quiz"):
+        reiniciar()
+        st.rerun()
